@@ -39,7 +39,7 @@ describe("comprehensive", function () {
     expect(response).to.eventually.have.property("statusCode", 200)
     return expect(response).to.eventually.have.deep.nested.property(
       "body.message",
-      "Go Serverless v1.0! Your function executed successfully!"
+      "Go Serverless v1.0! Your function executed successfully!",
     )
   })
 
@@ -48,7 +48,7 @@ describe("comprehensive", function () {
     expect(response).to.eventually.have.property("statusCode", 200)
     return expect(response).to.eventually.have.deep.nested.property(
       "body.message",
-      "process.env.MY_SIMPLE==simple value"
+      "process.env.MY_SIMPLE==simple value",
     )
   })
 
@@ -101,7 +101,7 @@ describe("comprehensive", function () {
 
   it("should pass queryStringParameters with values when present", function () {
     const response = sls.invoke(
-      "GET api/with_querystring_params?p1=val1&p2=val2"
+      "GET api/with_querystring_params?p1=val1&p2=val2",
     )
     return response.then((resp) => {
       return expect(resp.body.input).to.have.deep.property(
@@ -109,7 +109,7 @@ describe("comprehensive", function () {
         {
           p1: "val1",
           p2: "val2",
-        }
+        },
       )
     })
   })
@@ -119,14 +119,14 @@ describe("comprehensive", function () {
     return response.then((resp) => {
       return expect(resp.body.input).to.have.deep.property(
         "queryStringParameters",
-        {}
+        {},
       )
     })
   })
 
   it("should match urls with query strings and path params in url", function () {
     const response = sls.invoke(
-      "GET api/with_querystring_params_and_pathparams/ppvalue?qs1=qsval1"
+      "GET api/with_querystring_params_and_pathparams/ppvalue?qs1=qsval1",
     )
     return response.then((resp) => {
       expect(resp.body.input).to.have.deep.property("queryStringParameters", {
@@ -151,7 +151,7 @@ describe("comprehensive", function () {
   it("should error if path isn't found", function () {
     const response = sls.invoke("GET api/DOES_NOT_EXIST")
     return expect(response).to.eventually.be.rejectedWith(
-      /^Serverless http event not found for HTTP request/
+      /^Serverless http event not found for HTTP request/,
     )
   })
 
@@ -170,7 +170,7 @@ describe("comprehensive", function () {
   it("should fail if serverless.yml not found", function () {
     process.chdir(path.join(__dirname, "../../test-data/no-serverless-found"))
     expect(() => new ServerlessInvoker()).to.throw(
-      /^Cannot find serverless.yml. Started search in working directory/
+      /^Cannot find serverless.yml. Started search in working directory/,
     )
   })
 })

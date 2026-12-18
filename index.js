@@ -27,7 +27,7 @@ class ServerlessInvoker {
     }
     if (dir === "/") {
       throw new Error(
-        `Cannot find serverless.yml. Started search in working directory ${process.cwd()}`
+        `Cannot find serverless.yml. Started search in working directory ${process.cwd()}`,
       )
     }
     return dir
@@ -44,7 +44,7 @@ class ServerlessInvoker {
     // see also https://www.serverless.com/framework/docs/guides/upgrading-v3#low-level-changes
     // https://www.serverless.com/framework/docs/deprecations#serverless-constructor-configcommands-and-configoptions-requirement
     const slsService = await ServerlessInvoker.loadServerlessYaml(
-      path.join(this.servicePath, "serverless.yml")
+      path.join(this.servicePath, "serverless.yml"),
     )
     const config = {
       serviceDir: path.dirname(this.servicePath),
@@ -80,7 +80,7 @@ class ServerlessInvoker {
         let httpEvent = httpEvents.find((e) => e.test(httpRequest))
         if (!httpEvent) {
           throw new Error(
-            `Serverless http event not found for HTTP request "${httpRequest}" in service path "${this.servicePath}".`
+            `Serverless http event not found for HTTP request "${httpRequest}" in service path "${this.servicePath}".`,
           )
         }
 
@@ -90,7 +90,7 @@ class ServerlessInvoker {
           resource: parsedPath,
           pathParameters: ServerlessInvoker.parsePathParameters(
             httpEvent,
-            httpRequest
+            httpRequest,
           ),
           queryStringParameters:
             ServerlessInvoker.parseQueryStringParameters(httpRequest),
@@ -116,7 +116,7 @@ class ServerlessInvoker {
               // In this situation API Gateway returns 502 (bad gateway) and sets the response body to `{"message": "Internal server error"}`. We are adding a bit more detail to the error.
               console.error(
                 "serverless-http-invoker error invoking function:",
-                eLambdaFuncError
+                eLambdaFuncError,
               )
               const response = {
                 statusCode: 502,
@@ -136,7 +136,7 @@ class ServerlessInvoker {
     const parts = httpRequest.split(" ")
     assert(
       parts.length >= 1,
-      "expected httpRequest to be a method seperated by a space and then the request path"
+      "expected httpRequest to be a method seperated by a space and then the request path",
     )
     return parts[0]
   }
@@ -150,8 +150,8 @@ class ServerlessInvoker {
     assert(
       httpEvent.pathParamNames.length === pathParamValues.length,
       `expected param names and param values to have same length, but were: \n\tnames: ${JSON.stringify(
-        httpEvent.pathParamNames
-      )}\n\t!==\n\tvalues: ${JSON.stringify(pathParamValues)}`
+        httpEvent.pathParamNames,
+      )}\n\t!==\n\tvalues: ${JSON.stringify(pathParamValues)}`,
     )
     for (let i = 0; i < httpEvent.pathParamNames.length; i++) {
       let paramName = httpEvent.pathParamNames[i]
@@ -163,7 +163,7 @@ class ServerlessInvoker {
   static parseQueryStringParameters(requestUrl) {
     const myURL = url.parse(
       "https://fakehost.com/" + requestUrl.split(" ")[1],
-      true
+      true,
     )
     const search =
       myURL.search && myURL.search.length > 0
@@ -184,10 +184,9 @@ class ServerlessInvoker {
   }
 
   async invokeWithLambdaWrapper(httpEvent, event, context) {
-    const handlerModule = require(path.join(
-      this.servicePath,
-      httpEvent.handlerPath
-    ))
+    const handlerModule = require(
+      path.join(this.servicePath, httpEvent.handlerPath),
+    )
     const lambda = wrap(handlerModule, { handler: httpEvent.handlerName })
     return lambda.runHandler(event, context || {})
   }
@@ -202,7 +201,7 @@ class ServerlessInvoker {
           name: fname,
           handler: funcObj.handler,
           events: events.filter(
-            (e) => Object.keys(e).includes("http") && e.http !== null
+            (e) => Object.keys(e).includes("http") && e.http !== null,
           ),
         }
         return f
@@ -223,7 +222,7 @@ class ServerlessInvoker {
           } else {
             assert(
               typeof evt.http === "string",
-              `Expected http event to have a type of object or string but was ${typeof evt.http}.`
+              `Expected http event to have a type of object or string but was ${typeof evt.http}.`,
             )
             method = evt.http.split(" ")[0]
             path = evt.http.split(" ")[1]
@@ -233,22 +232,22 @@ class ServerlessInvoker {
           //  first the "greedy" path params like {pname+} (with a '+' postfix)
           let matchPathParamNamesPattern = pattern.replace(
             /\/\{[^}]*\+\}/gi,
-            "/(.*)"
+            "/(.*)",
           )
           //  then the normal path params
           matchPathParamNamesPattern = pattern.replace(
             /\/\{[^}]*\}/gi,
-            "/([^/]*)"
+            "/([^/]*)",
           )
           let matchPathParamNames = new RegExp(matchPathParamNamesPattern, "gi")
           let pathParamNames = matchPathParamNames.exec(path).slice(1) // the first element is full matched text so slice it off
           // remove the surrounding bracket characters:
           pathParamNames = pathParamNames.map((p) =>
-            p.replace(/^\{([^}]+)\}$/, "$1")
+            p.replace(/^\{([^}]+)\}$/, "$1"),
           )
           // remove the '+' postfix if it exists
           pathParamNames = pathParamNames.map((p) =>
-            p.endsWith("+") ? p.substring(0, p.length - 1) : p
+            p.endsWith("+") ? p.substring(0, p.length - 1) : p,
           )
           // console.log('pathParamNames:', pathParamNames, 'path:', path)
           // now collect the values for the params:
@@ -256,11 +255,11 @@ class ServerlessInvoker {
           // first match greedy, then the normal ones again:
           let matchPathParamValuesPattern = pattern.replace(
             /\/\{[^}]*\+\}/gi,
-            "/(.+)"
+            "/(.+)",
           )
           matchPathParamValuesPattern = matchPathParamValuesPattern.replace(
             /\/\{[^}]*\}/gi,
-            "/([^/\\?]+)"
+            "/([^/\\?]+)",
           )
           let matcher = new RegExp(
             "^" +
@@ -268,7 +267,7 @@ class ServerlessInvoker {
               "\\s+" +
               matchPathParamValuesPattern +
               optionalQueryStringPattern,
-            "i"
+            "i",
           )
           // console.log('path:', path, 'matcher:', matcher)
           return Object.assign(evt.http, {

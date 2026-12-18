@@ -22,7 +22,7 @@ describe("basic", function () {
     const response = sls.invoke("GET api/hello")
     return expect(response).to.eventually.have.deep.nested.property(
       "body.input.httpMethod",
-      "GET"
+      "GET",
     )
   })
 
@@ -30,7 +30,7 @@ describe("basic", function () {
     const response = sls.invoke("GET api/hello")
     return expect(response).to.eventually.have.deep.nested.property(
       "body.input.path",
-      "/api/hello"
+      "/api/hello",
     )
   })
 
@@ -38,7 +38,7 @@ describe("basic", function () {
     const response = sls.invoke("GET api/hello")
     return expect(response).to.eventually.have.deep.nested.property(
       "body.input.resource",
-      "/api/hello"
+      "/api/hello",
     )
   })
 })

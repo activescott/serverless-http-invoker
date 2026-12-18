@@ -13,7 +13,7 @@ module.exports.hello = async (event) => {
         input: event,
       },
       null,
-      2
+      2,
     ),
   }
 }

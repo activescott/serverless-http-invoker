@@ -13,7 +13,7 @@ module.exports.hello = async (event) => {
         input: event,
       },
       null,
-      2
+      2,
     ),
   }
 }
@@ -30,7 +30,7 @@ module.exports.callback = (event, context, callback) => {
         input: event,
       },
       null,
-      2
+      2,
     ),
   }
   callback(null, response)
