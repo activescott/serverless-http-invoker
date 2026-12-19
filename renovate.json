@@ -6,6 +6,14 @@
       "description": "guard-serverless-v3 is a required check on main that blocks a serverless v4 upgrade; keep Renovate from proposing one. Mirrors .github/dependabot.yml's old ignore rule.",
       "matchPackageNames": ["serverless"],
       "allowedVersions": "<4.0.0"
+    },
+    {
+      "description": "Disables every update that is not a security fix; vulnerabilityAlerts below keeps security fixes on. Scott's decision (activescott/serverless-http-invoker#236): these serverless projects stay on their pinned versions unless a dependency has a vulnerability to patch. Renovate can't filter by alert severity in packageRules (checked with Renovate 44.264.1 dry runs), so every open GitHub security alert that has a fix opens a PR.",
+      "matchJsonata": ["$not($exists(vulnerabilityFixVersion))"],
+      "enabled": false
     }
-  ]
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true
+  }
 }
